@@ -28,6 +28,21 @@ function handleCompleteTask(array $employee): never
     redirect('/tasks');
 }
 
+/** EN / LT switch in the top bar: saves the choice on the account and returns to the same page. */
+function handleSetLocale(array $user): never
+{
+    $locale = (string)($_POST['locale'] ?? '');
+    if (!isset(appSettings()['locales'][$locale])) {
+        throw new InvalidArgumentException(t('Choose a supported language.'));
+    }
+    db()->prepare('UPDATE users SET locale = ? WHERE id = ?')->execute([$locale, (int)$user['id']]);
+    $_SESSION['user']['locale'] = $locale;
+
+    // Only a path on this site ("/admin?section=hours"), never "//other.site" or "https://...".
+    $back = (string)($_POST['return_to'] ?? '');
+    redirect(preg_match('#^/(?!/)[\w\-/]*(\?[\w=\-&%.+,]*)?$#', $back) ? $back : homePath($user));
+}
+
 function handleProfileUpdate(array $user): never
 {
     $pdo = db();

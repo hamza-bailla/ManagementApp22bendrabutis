@@ -82,6 +82,7 @@ if ($method === 'POST') {
             'save_entry' => handleSaveEntry(requireEmployee()),
             'complete_task' => handleCompleteTask(requireEmployee()),
             'profile_update' => handleProfileUpdate(requireLogin()),
+            'set_locale' => handleSetLocale(requireLogin()),
             default => throw new InvalidArgumentException(t('Unknown action.')),
         };
     } catch (InvalidArgumentException $exception) {

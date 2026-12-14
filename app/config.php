@@ -9,7 +9,7 @@ function loadAppEnv(string $path): void
         return;
     }
     foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
-        $line = trim($line);
+        $line = trim(preg_replace('/^\xEF\xBB\xBF/', '', $line)); // ignore a UTF-8 BOM added by Windows editors
         if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
             continue;
         }

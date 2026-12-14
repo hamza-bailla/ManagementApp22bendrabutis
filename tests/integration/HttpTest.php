@@ -100,6 +100,22 @@ test('admin is redirected away from employee-only pages', function () use ($admi
     assertSame('/admin?section=tasks', $admin->get('/tasks')['location']);
 });
 
+test('EN/LT switch in the top bar changes the language, is saved, and only returns to this site', function () use ($admin, $ids) {
+    $page = $admin->get('/admin?section=hours')['body'];
+    assertContains('name="action" value="set_locale"', $page);
+    assertContains('Darbo valandos', $page, 'Lithuanian by default');
+
+    $r = $admin->post('/', ['action' => 'set_locale', 'locale' => 'en', 'return_to' => '/admin?section=hours']);
+    assertSame('/admin?section=hours', $r['location'], 'back to the same page');
+    assertContains('Working hours', $admin->get('/admin?section=hours')['body']);
+    assertSame('en', fetchRow('SELECT locale FROM users WHERE id = ?', [$ids['admin']])['locale'], 'saved on the account');
+
+    $r = $admin->post('/', ['action' => 'set_locale', 'locale' => 'lt', 'return_to' => '//evil.example/x']);
+    assertSame('/admin', $r['location'], 'external return address is ignored');
+    $r = $admin->post('/', ['action' => 'set_locale', 'locale' => 'fr', 'return_to' => '/admin']);
+    assertSame('lt', fetchRow('SELECT locale FROM users WHERE id = ?', [$ids['admin']])['locale'], 'unsupported language refused');
+});
+
 section('Timesheet entries');
 
 test('an employee saves their own entry; a user_id in the form is ignored', function () use ($anna, $ids, $workDay, $count) {

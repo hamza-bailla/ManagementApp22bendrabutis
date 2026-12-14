@@ -1,15 +1,23 @@
 // 22 Bendra Būtis · small progressive enhancements. Every page also works without JavaScript.
 const tr = (text) => (window.APP_I18N && window.APP_I18N[text]) || text;
 
-// ------------------------------------------------------------------ sidebar (mobile)
+// ------------------------------------------------------------------ sidebar (mobile): ☰ button and the "More" tab
+const setSidebar = (open) => {
+  const sidebar = document.querySelector('#admin-sidebar');
+  if (!sidebar) return;
+  sidebar.classList.toggle('open', open);
+  document.body.classList.toggle('sidebar-open', open);
+  document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => button.setAttribute('aria-expanded', String(open)));
+};
 document.addEventListener('click', (event) => {
   const sidebar = document.querySelector('#admin-sidebar');
-  if (event.target.closest('#sidebar-toggle')) {
-    sidebar?.classList.toggle('open');
+  if (event.target.closest('[data-sidebar-toggle]')) {
+    setSidebar(!sidebar?.classList.contains('open'));
   } else if (sidebar?.classList.contains('open') && !sidebar.contains(event.target)) {
-    sidebar.classList.remove('open');
+    setSidebar(false);
   }
 });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setSidebar(false); });
 
 document.addEventListener('DOMContentLoaded', () => {
   setUpEntryForms();
