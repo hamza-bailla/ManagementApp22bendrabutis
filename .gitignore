@@ -1,0 +1,18 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Private user data (profile photos, logs, invoices) — back these up, never commit them
+storage/avatars/*
+storage/logs/*
+storage/invoices/*
+!storage/**/.htaccess
+!storage/**/index.php
+!storage/**/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
